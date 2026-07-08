@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="ko" data-theme="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기획안 검토 · 2026 외교 공공데이터·AI 경진대회</title>
+<style>
+  :root{
+    --bg:#F7F4EE; --surface:#FFFFFF; --surface-2:#FBF9F5;
+    --ink:#17222D; --muted:#5C6B77; --faint:#8A97A1;
+    --line:#E7E0D4; --line-strong:#D8CFBF;
+    --nav:#132133; --nav-ink:#EAF0F6; --nav-muted:#9FB2C6;
+    --a:#B26A1C; --a-soft:#F3E4CE;   /* Doc A · 계승어 ember */
+    --b:#2E6E92; --b-soft:#DCEAF1;   /* Doc B · 아포스티유 steel */
+    --accent:var(--a); --accent-soft:var(--a-soft);
+    --shadow:0 1px 2px rgba(23,34,45,.05), 0 8px 28px rgba(23,34,45,.06);
+    --maxw:1120px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#0D1620; --surface:#15222E; --surface-2:#111C26;
+      --ink:#E7EDF2; --muted:#9BABB7; --faint:#6E7E8A;
+      --line:#243342; --line-strong:#2E3F50;
+      --nav:#0A121B; --nav-ink:#E7EDF2; --nav-muted:#8598A9;
+      --a:#E0A34E; --a-soft:#3A2E1B;
+      --b:#5FA6C9; --b-soft:#16303E;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0D1620; --surface:#15222E; --surface-2:#111C26;
+    --ink:#E7EDF2; --muted:#9BABB7; --faint:#6E7E8A;
+    --line:#243342; --line-strong:#2E3F50;
+    --nav:#0A121B; --nav-ink:#E7EDF2; --nav-muted:#8598A9;
+    --a:#E0A34E; --a-soft:#3A2E1B;
+    --b:#5FA6C9; --b-soft:#16303E;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{transition:none!important}}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+    line-height:1.72; -webkit-font-smoothing:antialiased; letter-spacing:-.003em;
+  }
+  code,.mono{font-family:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:40; background:var(--nav); color:var(--nav-ink);
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .topbar__in{max-width:var(--maxw); margin:0 auto; padding:14px 22px; display:flex; align-items:center; gap:18px}
+  .brand{display:flex; flex-direction:column; gap:2px; min-width:0}
+  .brand .eyebrow{font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--nav-muted); font-weight:600}
+  .brand h1{margin:0; font-size:16px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .brand h1 b{color:#fff}
+  .spacer{flex:1}
+  .review-flag{
+    font-size:11px; font-weight:700; letter-spacing:.04em; color:var(--nav-ink);
+    border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:5px 11px; white-space:nowrap;
+  }
+  .themebtn{
+    appearance:none; cursor:pointer; background:transparent; color:var(--nav-ink);
+    border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .themebtn:hover{background:rgba(255,255,255,.08)}
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    position:sticky; top:53px; z-index:30; background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:saturate(1.4) blur(8px); border-bottom:1px solid var(--line);
+  }
+  .tabs__in{max-width:var(--maxw); margin:0 auto; padding:0 22px; display:flex; gap:8px}
+  .tab{
+    appearance:none; cursor:pointer; background:transparent; border:0; padding:14px 4px 12px; margin-top:6px;
+    display:flex; flex-direction:column; gap:3px; text-align:left; color:var(--muted);
+    border-bottom:3px solid transparent; max-width:50%;
+  }
+  .tab__k{font-size:10px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; opacity:.8}
+  .tab__t{font-size:15px; font-weight:700; color:var(--ink); letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .tab[aria-selected="true"]{color:var(--ink)}
+  .tab[data-doc="a"][aria-selected="true"]{border-bottom-color:var(--a)}
+  .tab[data-doc="b"][aria-selected="true"]{border-bottom-color:var(--b)}
+  .tab[data-doc="a"] .tab__k{color:var(--a)}
+  .tab[data-doc="b"] .tab__k{color:var(--b)}
+  .tab:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:6px}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:34px 22px 90px}
+  .doc[data-doc="a"]{--accent:var(--a); --accent-soft:var(--a-soft)}
+  .doc[data-doc="b"]{--accent:var(--b); --accent-soft:var(--b-soft)}
+  .doc[hidden]{display:none}
+  .grid{display:grid; grid-template-columns:230px 1fr; gap:44px; align-items:start}
+  @media (max-width:820px){ .grid{grid-template-columns:1fr; gap:22px} }
+
+  /* toc */
+  .toc{position:sticky; top:118px; align-self:start}
+  .toc h4{margin:0 0 10px; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--faint); font-weight:700}
+  .toc ol{list-style:none; margin:0; padding:0; counter-reset:s}
+  .toc li{counter-increment:s}
+  .toc a{
+    display:flex; gap:9px; padding:5px 0; color:var(--muted); text-decoration:none; font-size:13.5px; line-height:1.4;
+    border-left:2px solid var(--line); padding-left:12px; margin-left:1px; transition:color .15s,border-color .15s;
+  }
+  .toc a:before{content:counter(s,decimal-leading-zero); color:var(--faint); font:600 11px/1.5 ui-monospace,monospace; min-width:18px}
+  .toc a:hover{color:var(--accent); border-left-color:var(--accent)}
+  @media (max-width:820px){
+    .toc{position:static; border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:var(--surface-2)}
+    .toc ol{columns:2; column-gap:18px} .toc a{border-left:0; padding-left:0}
+  }
+
+  /* meta card */
+  .meta{
+    background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:22px 24px;
+    box-shadow:var(--shadow); margin-bottom:30px; border-top:3px solid var(--accent);
+  }
+  .meta__lead{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:700; margin:0 0 4px}
+  .meta__title{margin:0 0 4px; font-size:26px; font-weight:800; letter-spacing:-.02em; line-height:1.25}
+  .meta__sub{margin:0 0 18px; color:var(--muted); font-size:14px}
+  .meta__grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px 20px}
+  .mi{display:flex; flex-direction:column; gap:3px}
+  .mi dt{font-size:10.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--faint); font-weight:700}
+  .mi dd{margin:0; font-size:13.5px; font-weight:600; color:var(--ink)}
+  .meta__note{margin:18px 0 0; padding-top:15px; border-top:1px dashed var(--line-strong); font-size:12.5px; color:var(--muted)}
+  .meta__note b{color:var(--ink)}
+
+  /* content */
+  .content{min-width:0}
+  section.blk{margin:0 0 34px; scroll-margin-top:130px}
+  section.blk > h2{
+    font-size:19px; font-weight:800; letter-spacing:-.01em; margin:0 0 14px; padding-left:14px;
+    border-left:4px solid var(--accent); line-height:1.3;
+  }
+  .content p{margin:0 0 13px}
+  .content h3{font-size:15px; font-weight:700; margin:22px 0 8px; color:var(--ink)}
+  .content ul,.content ol{margin:0 0 14px; padding-left:2px}
+  .content li{margin:0 0 7px; padding-left:22px; position:relative; list-style:none}
+  .content ul>li:before{content:""; position:absolute; left:4px; top:.72em; width:6px; height:6px; border-radius:50%; background:var(--accent)}
+  .content ol{counter-reset:n}
+  .content ol>li{counter-increment:n}
+  .content ol>li:before{content:counter(n); position:absolute; left:0; top:.05em; font:700 11px/1.7 ui-monospace,monospace; color:var(--accent); background:var(--accent-soft); width:19px; height:19px; text-align:center; border-radius:6px}
+  .content strong{font-weight:700; color:var(--ink)}
+  em{font-style:normal; color:var(--muted)}
+  .content a{color:var(--accent); text-decoration:underline; text-underline-offset:2px; text-decoration-thickness:1px}
+  .warn{color:#B4431F} :root[data-theme="dark"] .warn, :root:not([data-theme="light"]) .warn{color:#E9915F}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .warn{color:#E9915F}}
+
+  /* dataset id chip */
+  code.ds{
+    font-size:.86em; font-weight:600; background:var(--accent-soft); color:var(--accent);
+    padding:1px 7px; border-radius:6px; border:1px solid color-mix(in srgb,var(--accent) 30%,transparent); white-space:nowrap;
+  }
+  code.k{font-size:.86em; background:var(--surface-2); border:1px solid var(--line); padding:1px 6px; border-radius:5px; color:var(--ink)}
+
+  /* callout / lead line */
+  .lead{
+    background:var(--surface-2); border:1px solid var(--line); border-left:4px solid var(--accent);
+    border-radius:12px; padding:16px 20px; font-size:15.5px; line-height:1.7; margin:0 0 30px;
+  }
+
+  /* tables */
+  .twrap{overflow-x:auto; margin:0 0 16px; border:1px solid var(--line); border-radius:12px}
+  table{border-collapse:collapse; width:100%; min-width:440px; font-size:13.5px}
+  th,td{padding:10px 13px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+  thead th{background:var(--surface-2); font-size:11.5px; letter-spacing:.03em; color:var(--muted); font-weight:700; white-space:nowrap}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover td{background:color-mix(in srgb,var(--accent-soft) 40%,transparent)}
+  td .mono,td code{white-space:nowrap}
+
+  /* score meters */
+  .scores{display:grid; gap:9px; margin:4px 0 8px}
+  .scoreline{display:grid; grid-template-columns:120px 1fr 34px; align-items:center; gap:12px}
+  .scoreline .ax{font-size:12.5px; color:var(--muted); font-weight:600}
+  .scoreline .track{height:8px; background:var(--surface-2); border:1px solid var(--line); border-radius:99px; overflow:hidden}
+  .scoreline .fill{height:100%; background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 55%,transparent),var(--accent)); border-radius:99px}
+  .scoreline .val{font:700 13px/1 ui-monospace,monospace; text-align:right; color:var(--ink)}
+  .scoreavg{margin-top:6px; font-size:13px; color:var(--muted)}
+  .scoreavg b{color:var(--accent); font-size:15px}
+
+  /* honesty / log block */
+  .log{background:var(--surface); border:1px solid var(--line-strong); border-radius:14px; padding:20px 22px; box-shadow:var(--shadow)}
+  .log h2{border:0; padding:0}
+  .badge{display:inline-block; font-size:11px; font-weight:700; letter-spacing:.03em; padding:3px 9px; border-radius:999px; background:var(--accent-soft); color:var(--accent); border:1px solid color-mix(in srgb,var(--accent) 28%,transparent)}
+
+  /* sub-card (doc B idea cards) */
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:22px 24px; box-shadow:var(--shadow); margin:0 0 26px; border-top:3px solid var(--accent)}
+  .card__h{display:flex; flex-wrap:wrap; align-items:baseline; gap:10px; margin:0 0 4px}
+  .card__code{font:700 12px/1 ui-monospace,monospace; color:#fff; background:var(--accent); padding:5px 9px; border-radius:7px}
+  .card__t{font-size:18px; font-weight:800; letter-spacing:-.01em; margin:0}
+  .card__w{margin-left:auto; font-size:12px; font-weight:700; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:3px 10px}
+  .card dl.fields{margin:14px 0 0; display:grid; gap:9px}
+  dl.fields div{display:grid; grid-template-columns:96px 1fr; gap:12px}
+  @media (max-width:520px){dl.fields div{grid-template-columns:1fr; gap:2px}}
+  dl.fields dt{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); font-weight:700; padding-top:2px}
+  dl.fields dd{margin:0; font-size:13.5px}
+
+  footer{max-width:var(--maxw); margin:0 auto; padding:26px 22px 50px; color:var(--faint); font-size:12px; border-top:1px solid var(--line)}
+  .skip{position:absolute; left:-999px} .skip:focus{left:12px; top:10px; background:var(--surface); padding:8px 12px; border-radius:8px; z-index:99}
+</style>
+</head>
+<body>
+<a href="#docroot" class="skip">본문으로 건너뛰기</a>
+
+<header class="topbar">
+  <div class="topbar__in">
+    <div class="brand">
+      <span class="eyebrow">2026 외교 공공데이터·AI 경진대회 · 아이디어 기획</span>
+      <h1><b>제출 검토</b> · 기획안 2건 &nbsp;·&nbsp; 팀 공유용</h1>
+    </div>
+    <div class="spacer"></div>
+    <span class="review-flag">내부 검토용 · 마감 2026-07-13</span>
+    <button class="themebtn" id="themeBtn" aria-label="라이트/다크 테마 전환"><span id="themeIcon">◐</span><span id="themeTxt">테마</span></button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="문서 선택">
+  <div class="tabs__in" role="tablist">
+    <button class="tab" data-doc="a" role="tab" aria-selected="true" aria-controls="doc-a" id="tab-a">
+      <span class="tab__k">본선 · 최우수 지향</span>
+      <span class="tab__t">수업씨앗 · 재외동포 계승어</span>
+    </button>
+    <button class="tab" data-doc="b" role="tab" aria-selected="false" aria-controls="doc-b" id="tab-b" tabindex="-1">
+      <span class="tab__k">초안 · 행정 서류인증</span>
+      <span class="tab__t">아포스티유 · 영사확인</span>
+    </button>
+  </div>
+</nav>
+
+<div class="wrap" id="docroot">
+
+<!-- ============ DOC A ============ -->
+<article class="doc" data-doc="a" id="doc-a" role="tabpanel" aria-labelledby="tab-a">
+  <div class="grid">
+    <aside class="toc" aria-label="수업씨앗 목차">
+      <h4>목차</h4>
+      <ol>
+        <li><a href="#a-problem">문제정의</a></li>
+        <li><a href="#a-data">사용 데이터</a></li>
+        <li><a href="#a-ai">AI 기법 · 혁신 포인트</a></li>
+        <li><a href="#a-output">산출물</a></li>
+        <li><a href="#a-diff">차별점</a></li>
+        <li><a href="#a-esg">ESG</a></li>
+        <li><a href="#a-score">6축 채점</a></li>
+        <li><a href="#a-road">12일 로드맵</a></li>
+        <li><a href="#a-access">데이터 접근</a></li>
+        <li><a href="#a-map">제출서식 매핑</a></li>
+        <li><a href="#a-log">S7 정직성 로그</a></li>
+      </ol>
+    </aside>
+
+    <div class="content">
+      <div class="meta">
+        <p class="meta__lead">본선 채택안 · 완결형 기획안</p>
+        <h2 class="meta__title">수업씨앗 (Lesson-Seed)</h2>
+        <p class="meta__sub">재외 한글학교 교사용 L1-현지화 수업 생성 코파일럿</p>
+        <dl class="meta__grid">
+          <div class="mi"><dt>주기관</dt><dd>외교부 + KF + 재외동포청/재단</dd></div>
+          <div class="mi"><dt>도메인</dt><dd>재외동포·재외국민 교육</dd></div>
+          <div class="mi"><dt>등급타깃</dt><dd>최우수 지향 <em>(현실 우수 경합)</em></dd></div>
+          <div class="mi"><dt>데이터 실현성</dt><dd>available <em>(1종 2022 스냅샷)</em></dd></div>
+          <div class="mi"><dt>원본</dt><dd class="mono" style="font-size:12px">output/…한글학교교사코파일럿.md</dd></div>
+        </dl>
+        <p class="meta__note"><b>승리레버</b> ①세그먼트-퍼스트(교사) ③지수화 ④생성AI 핵심 ⑤완결서비스(스터디코리안 B2G) · <b>프로세스</b> 세그먼트 4종 정찰 → 8포맷 발산·충돌검사 → 6축 수렴 → 데이터 실검증 → 적대적 레드팀 반영.</p>
+      </div>
+
+      <p class="lead">세계 약 1,480개 재외 한글학교의 <strong>교재·강사 부족</strong>을 겨냥해, 공공데이터로 <strong>계승어 지원공백이 큰 학교를 지수화</strong>해 우선순위를 매기고, 교사가 학교를 고르면 <strong>학습자 모어(L1) 간섭까지 예방하는 현지화 수업팩</strong>을 생성하며 <strong>관할공관 지원망</strong>으로 접지하는 다국어 교사 코파일럿.</p>
+
+      <section class="blk" id="a-problem">
+        <h2>문제정의</h2>
+        <p>재외동포 2·3세의 <strong>계승어(모국어) 상실</strong>은 빠르다 — UCLA 조사에서 재미 한인 <strong>2세의 90.9%가 부모와 영어로만 대화</strong>하고, LA의 미국출생 한인 약 <strong>78%가 가정에서 영어를 사용</strong>한다(측정·표본이 다른 두 지표). 이 소멸을 막는 최전선이 <strong>재외 한글학교</strong>인데, 현장은 <strong>교재·강사의 만성 부족</strong>에 시달린다.</p>
+        <p>스터디코리안 기준 <strong>약 1,480개교·교사 약 1.5만·학생 약 9.8만 명</strong>이 110개국에서 운영되지만, 교사 다수는 자원봉사·비전공자이며 <strong>"우즈벡 고려인 4세(러시아어 모어)"와 "재미 2세(영어 모어)"에게 같은 시판 교재를 그대로</strong> 쓴다. 모어(L1)가 다르면 간섭 오류(발음·조사·높임법)가 <strong>구조적으로 다르게</strong> 나타나는데, 현지화 교재를 교사가 매번 손으로 만들 시간·역량이 없다.</p>
+        <p>게다가 이 부족은 <strong>지역마다 불균등</strong>하다 — 동포는 밀집했는데 학습 인프라가 희소한 "계승어 사각지대"가 있고, 지원이 어디에 먼저 가야 하는지 <strong>정량 근거가 없다.</strong> 순수 어학 LLM은 학습자가 어느 학교의 몇 세대 동포인지, 그 학교가 지원공백 어디쯤인지, 어느 공관에 지원을 요청하는지 모른 채 범용 수업만 뱉는다.</p>
+        <p><em>타이밍: 세종학당 2024년 88개국 256개소로 확대되나 교사·교재 병목은 그대로. 재외동포청 2023.6.5 출범으로 한글학교 지원 전담·확대.</em></p>
+      </section>
+
+      <section class="blk" id="a-data">
+        <h2>사용 데이터</h2>
+        <p>공공데이터는 배경 조회에 머물지 않는다. <strong>① 계량 분석(지원공백 지수)</strong>과 <strong>② 생성 그라운딩(학교·L1·공관)</strong> 두 축에서 실제로 쓰인다.</p>
+        <div class="twrap"><table>
+          <thead><tr><th>단계</th><th>데이터셋</th><th>상태</th><th>역할</th></tr></thead>
+          <tbody>
+            <tr><td>① 앵커(who/where)</td><td><code class="ds">15038566</code> 재외동포 단체정보-한글학교<br><span class="mono" style="font-size:11px;color:var(--muted)">1,479교·국가·관할공관·주소</span></td><td>available<br><span class="warn">⚠ 2022 스냅샷</span></td><td>학교 선택 → 국가·공관·주소 자동 확정 (환각 방지)</td></tr>
+            <tr><td>② 학습생태계</td><td><code class="ds">15075330</code> KF 해외대학 한국학 제공현황</td><td>available<br>(2025-05)</td><td>인근 <strong>성인</strong> 인프라 라우팅 · 지수 성분 <em>(아동 수업 분기엔 미사용)</em></td></tr>
+            <tr><td>③ L1 사전확률</td><td><code class="ds">15099192</code> 외교부 재외동포현황</td><td>partial</td><td>국가↔주요모어 매핑으로 L1 간섭가설 <strong>(추론 휴리스틱)</strong></td></tr>
+            <tr><td>④ 액션 라우팅</td><td><code class="ds">15075354</code> 외교부 재외공관</td><td>available<br>(2025-12)</td><td>관할공관·교재/연수 문의처 자동 첨부 · ①의 노후 보정</td></tr>
+          </tbody>
+        </table></div>
+        <p class="meta__note"><b>정직성 노트</b> · <code class="ds">15038566</code>은 포털 자동변환 API라 원본 갱신 전까진 2022년치를 서빙 → 최신 재외공관으로 크로스검증. L1은 데이터 필드가 아니라 추론. 핵심 데이터가 노후·2기관·휴리스틱인 점이 공공데이터활용 축의 상한.</p>
+      </section>
+
+      <section class="blk" id="a-ai">
+        <h2>AI 기법 · 혁신 포인트</h2>
+        <p><strong>혁신 = 「공공데이터 계량분석(지원공백 지수) × 공공데이터 그라운딩 × 생성AI의 L1 간섭인지 스캐폴딩」의 결합.</strong></p>
+        <ol>
+          <li><strong>계승어 지원공백 지수(계량 산출물)</strong> — 국가·지역별로 학교밀도·학생/교사비·인프라부재·동포가중 4성분을 정규화 결합해 "어느 학교군이 가장 사각지대인가"를 랭킹. 승리공식 ③(지수화)에 올라타고 공공데이터를 '분석 대상'으로 승격.</li>
+          <li><strong>학교 확정(그라운딩)</strong> — <code class="ds">15038566</code>에서 학교 선택 → 국가·공관·주소 고정, <code class="ds">15075354</code>로 관할 크로스검증.</li>
+          <li><strong>L1 간섭 가설엔진</strong> — 러시아어 L1(관사·어순·존댓말)과 영어 L1(조사·받침 발음·높임법) 각각의 대표 오류를 예측해 스캐폴딩을 자동 분기.</li>
+          <li><strong>현지화 수업팩 생성(핵심 인터랙션)</strong> — 수업지도안·활동·발음/문법 스캐폴딩·평가문항을 L1 맞춤으로 창작.</li>
+          <li><strong>지원망 라우팅</strong> — 관할공관·교재/연수 문의처, 인근 세종학당·코리아코너를 지도·연락처로 첨부.</li>
+        </ol>
+      </section>
+
+      <section class="blk" id="a-output">
+        <h2>산출물 (목업)</h2>
+        <ul>
+          <li><strong>계승어 지원공백 지수 지도/랭킹</strong> — 국가·지역별 사각지대를 지수로 시각화(공공데이터=분석).</li>
+          <li><strong>히어로 — "쌍둥이 대조 수업팩"</strong>: 동일 주제("가족 소개하기")를 러시아어 L1 ↔ 영어 L1으로 나란히 생성. 같은 목표, 다른 발음 스캐폴딩·다른 간섭오류 예방·다른 관할공관 라우팅.</li>
+          <li><strong>Ablation 시연 패널</strong> — 공공데이터 뺀 버전 vs 넣은 버전 대조로 <strong>데이터 필요성</strong>을 증명(혁신 증명이 아님, 정직 배치).</li>
+          <li><strong>학교 카드</strong> — 크로스검증된 학교·관할공관·지원공백 순위·인근 인프라.</li>
+        </ul>
+      </section>
+
+      <section class="blk" id="a-diff">
+        <h2>차별점 <span style="font-size:12px;font-weight:600;color:var(--muted)">(자기주장식 회피·정직)</span></h2>
+        <ul>
+          <li><strong>① 교사(공급자) 대상 = 과거 수상 0건 블루오션.</strong> 재외동포 수상작은 달리는 사과들(2023) "정체성·문화전파 등급화" 하나뿐. 교사 1명→학습자 수십명 레버리지.</li>
+          <li><strong>② L1(모어) 대조 현지화</strong> — "같은 주제, 다른 모어별 간섭 예방"을 데이터로 확정해 생성하는 각도는 신규.</li>
+          <li><strong>③ 데이터 '용도'의 차별(정직)</strong> — <code class="ds">15099192</code>+<code class="ds">15038566</code>은 달리는사과들이 쓴 것과 <strong>같은 계열</strong>이나, 그들은 국가·단체 총량 통계로, 우리는 학교단위 그라운딩+지수+공관 라우팅으로 <strong>용도가 다르다.</strong> 진성 미사용 축은 <code class="ds">15075330</code>뿐임을 정직히 인정.</li>
+          <li><strong>경계 구분</strong> — 디플로(2025, 외교 실무자 컨설팅)·렛츠끼끼(2025, 지자체용)와 대상·목적 상이.</li>
+        </ul>
+      </section>
+
+      <section class="blk" id="a-esg">
+        <h2>ESG (S/G)</h2>
+        <ul>
+          <li><strong>S(핵심)</strong> — 소멸 위기의 계승어·재외동포 교육 형평. 자원봉사·비전공 교사와 교재 사각지대(고려인 4세 등 LNOB)를 지수로 드러내고 생성AI로 보강.</li>
+          <li><strong>G</strong> — 흩어진 재외 교육 지원을 근거기반(공공데이터·지수) 교사 도구로 접지, 공공 배포망(스터디코리안) 활용으로 투명·효율화.</li>
+        </ul>
+      </section>
+
+      <section class="blk" id="a-score">
+        <h2>6축 채점 <span style="font-size:12px;font-weight:600;color:var(--muted)">(레드팀 반영 후 정직 재보정)</span></h2>
+        <div class="scores" role="img" aria-label="공공데이터활용 80, AI혁신성 77, 독창성 80, 완성도 81, 발전가능성 84, ESG혁신 83">
+          <div class="scoreline"><span class="ax">공공데이터활용</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="val">80</span></div>
+          <div class="scoreline"><span class="ax">AI혁신성</span><span class="track"><span class="fill" style="width:77%"></span></span><span class="val">77</span></div>
+          <div class="scoreline"><span class="ax">독창성</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="val">80</span></div>
+          <div class="scoreline"><span class="ax">완성도</span><span class="track"><span class="fill" style="width:81%"></span></span><span class="val">81</span></div>
+          <div class="scoreline"><span class="ax">발전가능성</span><span class="track"><span class="fill" style="width:84%"></span></span><span class="val">84</span></div>
+          <div class="scoreline"><span class="ax">ESG혁신</span><span class="track"><span class="fill" style="width:83%"></span></span><span class="val">83</span></div>
+        </div>
+        <p class="scoreavg">평균 <b>80.8</b> · 우수 경합 밴드. 발전가능성(레버리지)이 최강, AI혁신성이 최약. 최우수는 지수 고도화·완결콘솔 목업으로 상향 노림.</p>
+      </section>
+
+      <section class="blk" id="a-road">
+        <h2>12일 로드맵 <span style="font-size:12px;font-weight:600;color:var(--muted)">(아이디어 부문 = 목업)</span></h2>
+        <p><strong>MVP 데모 = 지원공백 지수 랭킹 + 2개 L1쌍 × 실명 2개교 × 1개 주제("가족 소개하기").</strong></p>
+        <p>① 학교·동포·인프라 데이터 정제 + <strong>지원공백 지수</strong> 산출·랭킹 → ② <code class="ds">15075354</code>로 학교-관할공관 크로스검증 → ③ L1 간섭 규칙셋 + 사전확률 매핑 → ④ 현지화 수업팩 생성 + 라우팅 → ⑤ 쌍둥이 대조 수업팩 + Ablation + 지수 지도 → ⑥ 현존 확인 2개교 데모.</p>
+        <p><em>핵심지표(가설·목업 예시)</em>: 교사 수업준비 시간 단축(45분→8분) 또는 L1 간섭오류 예측 적중률. <strong>실측 아님.</strong> 확장: 다국어 UI, 학년 정렬, 스터디코리안 B2G 완결 콘솔.</p>
+      </section>
+
+      <section class="blk" id="a-access">
+        <h2>데이터 접근</h2>
+        <ul>
+          <li><code class="ds">15038566</code> 한글학교 디렉터리(CSV+자동변환 API) — available·<span class="warn">2022 스냅샷</span>, 기관 적격성 확인 필요.</li>
+          <li><code class="ds">15075330</code> KF 해외 한국학 제공현황(REST/JSON) — 2025-05, available. <em>(별개 15041591과 혼동 주의.)</em></li>
+          <li><code class="ds">15075354</code> 재외공관(REST) — 위경도·관할·긴급전화, 2025-12, available.</li>
+          <li><code class="ds">15099192</code> 재외동포현황(국가총계 ~2021, partial).</li>
+          <li class="warn">⚠ 배점·중복수상·국가중점데이터 가산점·기관 적격성은 국민생각함(epeople.go.kr) 공고로 최종 확인.</li>
+        </ul>
+      </section>
+
+      <section class="blk" id="a-map">
+        <h2>제출서식 매핑 <span style="font-size:12px;font-weight:600;color:var(--muted)">(공고 6항목)</span></h2>
+        <div class="twrap"><table>
+          <thead><tr><th>공고 항목</th><th>본 문서</th></tr></thead>
+          <tbody>
+            <tr><td>1. 배경·동기·필요성</td><td>문제정의</td></tr>
+            <tr><td>2. 핵심 기술·기능·구성</td><td>AI 기법 + 산출물 (지수+생성+라우팅)</td></tr>
+            <tr><td>3. 공공데이터 활용방안</td><td>사용 데이터 + 데이터 접근 (지수분석·그라운딩)</td></tr>
+            <tr><td>4. 실현 가능성</td><td>12일 로드맵 + 발전가능성</td></tr>
+            <tr><td>5. 차별성·독창성</td><td>차별점 (교사·L1 대조·데이터 용도차별)</td></tr>
+            <tr><td>6. 기대효과</td><td>ESG (S/G)</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="blk" id="a-log">
+        <div class="log">
+          <span class="badge">S7 레드팀 검수 로그</span>
+          <h2 style="margin:12px 0 12px">약점을 숨기지 않는다</h2>
+          <ol>
+            <li><strong>"미사용 데이터" 자멸</strong> → 달리는사과들과 같은 데이터 계열임을 인정, 독창성 무게중심을 교사 세그먼트·L1 대조로 이전. 진성 신규 축은 <code class="ds">15075330</code>뿐.</li>
+            <li><strong><code class="ds">15075330</code> 아동 수업 오적용</strong> → 대학·성인 데이터임을 인정, 수업 분기에서 제거 → 지수 성분·성인 인프라 라우팅으로 강등. 데이터명 정정.</li>
+            <li><strong><code class="ds">15038566</code> 2022 정지 스냅샷</strong> → "즉시 반영 API" 삭제, 크로스검증 + 현존 확인 학교로 데모.</li>
+            <li><strong>지수화 부재</strong> → 계승어 지원공백 지수 추가로 데이터를 '분석'으로 승격.</li>
+            <li><strong>등급 과조준</strong> → 6축 84.8→80.8 정직 하향, 지표는 가설로 표기.</li>
+            <li><strong>기관 적격성·중점데이터</strong> → 재외동포재단 적격성·가산점 확인 플래그 추가.</li>
+            <li><strong>사실정정</strong> → 계승어 수치 분리(90.9% 부모와 영어 / 78% 가정 내 영어), 규모 확정.</li>
+          </ol>
+        </div>
+      </section>
+    </div>
+  </div>
+</article>
+
+<!-- ============ DOC B ============ -->
+<article class="doc" data-doc="b" id="doc-b" role="tabpanel" aria-labelledby="tab-b" hidden>
+  <div class="grid">
+    <aside class="toc" aria-label="아포스티유 목차">
+      <h4>목차</h4>
+      <ol>
+        <li><a href="#b-a">서류인증-A · 위저드</a></li>
+        <li><a href="#b-b">서류인증-B · 비교</a></li>
+        <li><a href="#b-core">공유 코어엔진</a></li>
+      </ol>
+    </aside>
+
+    <div class="content">
+      <div class="meta">
+        <p class="meta__lead">초안 (planning) · 서류인증 계열 허브</p>
+        <h2 class="meta__title">아포스티유 · 영사확인 필요자</h2>
+        <p class="meta__sub">행정·권리(횡단) — 서류인증 위저드 본안 + 경로 비교, 기획서 2건</p>
+        <dl class="meta__grid">
+          <div class="mi"><dt>주기관</dt><dd>외교부</dd></div>
+          <div class="mi"><dt>도메인</dt><dd>행정·영사·서류인증(횡단)</dd></div>
+          <div class="mi"><dt>상태</dt><dd>초안 (2안 압축 카드)</dd></div>
+          <div class="mi"><dt>원본</dt><dd class="mono" style="font-size:12px">planning/23_행정_아포스티유필요자.md</dd></div>
+        </dl>
+        <p class="meta__note">근거 pain: 해외접점_세그먼트_페인포인트 · <span class="warn">⚠ 평가 가중치는 가정값</span>(국민생각함 공고 확인). <b>참고</b> — 이 초안은 정찰에서 데이터 지반 약점(협약국·규칙이 비-공공데이터)·클러스터 포화가 확인됨. 별도 정직 집필본(<span class="mono" style="font-size:11px">…아포스티유영사확인_서류인증위저드.md</span>) 존재.</p>
+      </div>
+
+      <section class="blk" id="b-a">
+        <h2>서류인증-A</h2>
+        <div class="card">
+          <div class="card__h">
+            <span class="card__code">23A 본안</span>
+            <h3 class="card__t">서류×목적국 인증방식 위저드</h3>
+            <span class="card__w">가중 82.5</span>
+          </div>
+          <p><strong>한 줄</strong> — "이 서류를 이 나라에 내려면 아포스티유인가 영사확인인가, 어디서 어떤 순서로?"를 상황에 맞춰 단계 안내(범용 서류인증 원엔진).</p>
+          <dl class="fields">
+            <div><dt>겨냥 pain</dt><dd>서류종류×목적국(협약/비협약)×용도별로 인증 방식이 달라 혼란 / 발급기관·순서·번역·수수료 상이.</dd></div>
+            <div><dt>사용 데이터</dt><dd>주=외교부. 아포스티유·영사확인 규정(대상서류·협약국·발급기관·수수료·절차) <code class="k">partial*</code> + 재외공관 <code class="k">available</code> + (보조) 조약(협약 가입).</dd></div>
+            <div><dt>AI 기법</dt><dd>서류×목적국×용도 → <strong>규칙분기 + LLM 절차 생성</strong>(필요서류→발급기관→인증방식→순서→소요·비용).</dd></div>
+            <div><dt>산출물</dt><dd>인증 위저드 + 체크리스트 + 최근접 공관/민원실 라우팅.</dd></div>
+            <div><dt>기대효과</dt><dd>반려·재발급 반복 감소, 국민 서류인증 원스톱.</dd></div>
+            <div><dt>ESG</dt><dd>행정 접근성·형평(S) + 절차 투명(G).</dd></div>
+            <div><dt>독창성</dt><dd>완전 미개척 행정 도메인의 범용 원엔진. <em>output #2 아포스티유 도우미의 본안(다른 세그먼트 카드들이 이 엔진을 특화 사용).</em></dd></div>
+          </dl>
+          <div style="margin-top:16px">
+            <div class="scores" role="img" aria-label="data 74, ai 84, novelty 90, potential 88, esg 74, 가중 82.5">
+              <div class="scoreline"><span class="ax">공공데이터</span><span class="track"><span class="fill" style="width:74%"></span></span><span class="val">74</span></div>
+              <div class="scoreline"><span class="ax">AI</span><span class="track"><span class="fill" style="width:84%"></span></span><span class="val">84</span></div>
+              <div class="scoreline"><span class="ax">독창성</span><span class="track"><span class="fill" style="width:90%"></span></span><span class="val">90</span></div>
+              <div class="scoreline"><span class="ax">발전성</span><span class="track"><span class="fill" style="width:88%"></span></span><span class="val">88</span></div>
+              <div class="scoreline"><span class="ax">ESG</span><span class="track"><span class="fill" style="width:74%"></span></span><span class="val">74</span></div>
+            </div>
+            <p class="scoreavg">가중 종합 <b>82.5</b></p>
+          </div>
+          <p style="margin:14px 0 0"><strong>12일 로드맵</strong> — ①규정·대상서류·협약국 정리 → ②분기 규칙엔진 → ③LLM 절차생성 → ④유학 성적·범죄경력 데모.</p>
+        </div>
+      </section>
+
+      <section class="blk" id="b-b">
+        <h2>서류인증-B</h2>
+        <div class="card">
+          <div class="card__h">
+            <span class="card__code">23B</span>
+            <h3 class="card__t">협약국 여부·수수료·처리기간 비교</h3>
+            <span class="card__w">가중 76.9</span>
+          </div>
+          <p><strong>한 줄</strong> — 목적국이 <strong>아포스티유 협약국인지 여부와 인증 경로별 수수료·처리기간</strong>을 비교 제공.</p>
+          <dl class="fields">
+            <div><dt>겨냥 pain</dt><dd>잘못 준비 시 반려·재발급으로 시간·비용 손실.</dd></div>
+            <div><dt>사용 데이터</dt><dd>주=외교부. 아포스티유 협약국 목록·수수료·처리기간 <code class="k">partial*</code> + 재외공관 <code class="k">available</code>.</dd></div>
+            <div><dt>AI 기법</dt><dd>목적국 → <strong>규칙 조회 + LLM 요약 비교</strong>(협약 여부·경로별 비용·기간).</dd></div>
+            <div><dt>산출물</dt><dd>목적국별 인증 경로 비교표 + 예상 비용·기간.</dd></div>
+            <div><dt>기대효과</dt><dd>사전 비교로 시간·비용 최적 경로 선택.</dd></div>
+            <div><dt>ESG</dt><dd>정보 형평(S) + 투명(G).</dd></div>
+            <div><dt>독창성</dt><dd>인증 경로 '비교' 특화(위저드 A의 보완).</dd></div>
+          </dl>
+          <div style="margin-top:16px">
+            <div class="scores" role="img" aria-label="data 72, ai 78, novelty 80, potential 80, esg 74, 가중 76.9">
+              <div class="scoreline"><span class="ax">공공데이터</span><span class="track"><span class="fill" style="width:72%"></span></span><span class="val">72</span></div>
+              <div class="scoreline"><span class="ax">AI</span><span class="track"><span class="fill" style="width:78%"></span></span><span class="val">78</span></div>
+              <div class="scoreline"><span class="ax">독창성</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="val">80</span></div>
+              <div class="scoreline"><span class="ax">발전성</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="val">80</span></div>
+              <div class="scoreline"><span class="ax">ESG</span><span class="track"><span class="fill" style="width:74%"></span></span><span class="val">74</span></div>
+            </div>
+            <p class="scoreavg">가중 종합 <b>76.9</b></p>
+          </div>
+          <p style="margin:14px 0 0"><strong>12일 로드맵</strong> — ①협약국·수수료·기간 데이터 정리 → ②비교 로직 → ③LLM 요약 → ④데모.</p>
+        </div>
+      </section>
+
+      <section class="blk" id="b-core">
+        <h2>공유 코어엔진</h2>
+        <p class="lead">A = 아포스티유 위저드 <strong>본안</strong>(여러 세그먼트가 특화 사용), B = 비교 보완. 이 세그먼트가 <strong>서류인증 계열의 허브</strong>다. 클러스터 파생: 01A·05A·10B·16A·17B·20A·23B.</p>
+      </section>
+    </div>
+  </div>
+</article>
+
+</div><!-- /wrap -->
+
+<footer>
+  2026 외교 공공데이터·AI 경진대회 · 아이디어 기획 부문 · 팀 내부 검토용 자료. 두 문서는 원본 Markdown을 렌더한 것이며 내용의 최종본은 저장소 <span class="mono">output/</span>·<span class="mono">planning/</span> 원본을 따른다.
+</footer>
+
+<script>
+(function(){
+  // ---- tabs ----
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = { a: document.getElementById('doc-a'), b: document.getElementById('doc-b') };
+  function select(key){
+    tabs.forEach(function(t){
+      var on = t.dataset.doc === key;
+      t.setAttribute('aria-selected', on ? 'true':'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    panels.a.hidden = key !== 'a';
+    panels.b.hidden = key !== 'b';
+    try{ history.replaceState(null,'', '#'+ (key==='a'?'doc-a':'doc-b')); }catch(e){}
+    window.scrollTo({top:0, behavior:'auto'});
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ select(t.dataset.doc); });
+    t.addEventListener('keydown', function(e){
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+        e.preventDefault();
+        var next = tabs[(i + (e.key==='ArrowRight'?1:tabs.length-1)) % tabs.length];
+        next.focus(); select(next.dataset.doc);
+      }
+    });
+  });
+  if(location.hash === '#doc-b') select('b');
+
+  // ---- theme ----
+  var root = document.documentElement, btn = document.getElementById('themeBtn');
+  var icon = document.getElementById('themeIcon'), txt = document.getElementById('themeTxt');
+  function apply(mode){ // '', 'light', 'dark'
+    root.setAttribute('data-theme', mode);
+    var dark = mode==='dark' || (mode==='' && window.matchMedia('(prefers-color-scheme:dark)').matches);
+    icon.textContent = dark ? '☾' : '☀';
+    txt.textContent = dark ? '다크' : '라이트';
+  }
+  var saved = null; try{ saved = localStorage.getItem('kocia-theme'); }catch(e){}
+  apply(saved || '');
+  btn.addEventListener('click', function(){
+    var cur = root.getAttribute('data-theme');
+    var dark = cur==='dark' || (cur==='' && window.matchMedia('(prefers-color-scheme:dark)').matches);
+    var next = dark ? 'light' : 'dark';
+    apply(next); try{ localStorage.setItem('kocia-theme', next); }catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
